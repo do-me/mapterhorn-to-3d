@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2314483d%27/%3E%3Cpath d=%27M5 22l9-12 4 5 3-3 7 10M8 26h16%27 fill=%27none%27 stroke=%27%23ebf4e9%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
+  <title>Paper Maps · Terrain studio</title>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="8" fill="#14483d"/>
+        <path d="M6.5 22.5 15 12l4 4.5 3-3.5 7.5 9.5M8.5 26h19M12 29h12" stroke="#ebf4e9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><strong>Paper Maps</strong><span>Terrain studio</span></div>
+    </div>
+    <nav aria-label="Workflow">
+      <span id="select-step" aria-current="step"><b>01</b> Select area</span>
+      <span aria-hidden="true" class="step-rule"></span>
+      <span id="render-step"><b>02</b> Render &amp; export</span>
+    </nav>
+    <button id="back" class="secondary" hidden>← Back to map</button>
+  </header>
+  <main>
+    <div class="workspace">
+      <section id="map-stage" aria-label="Map workspace">
+        <div id="map"></div>
+        <svg id="outline" aria-hidden="true"><path fill-rule="evenodd"/></svg>
+        <div id="drawing" hidden aria-label="Selection drawing surface"></div>
+        <div id="coordinates" class="viewport-tag">46.620° N &nbsp; 12.300° E</div>
+      </section>
+      <section id="render-stage" aria-label="3D terrain workspace" hidden>
+        <div id="viewer"></div>
+        <div class="viewport-tag viewer-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+        <a class="viewport-tag viewer-credit" href="https://mapterhorn.com/attribution/">© Mapterhorn</a>
+      </section>
+    </div>
+    <aside aria-label="Workspace settings">
+      <section id="select-panel">
+        <p class="eyebrow">01 / Area of interest</p>
+        <h1>Select your terrain</h1>
+        <p class="intro">Find a place on the map, then draw the area you want to render.</p>
+        <div class="panel-section">
+          <h2>Selection tool</h2>
+          <div class="tool-row" role="group" aria-label="Selection tool">
+            <button data-tool="pan" class="tool" aria-pressed="true" title="Pan and zoom">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg>
+              Pan
+            </button>
+            <button data-tool="rectangle" class="tool" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+              Rectangle
+            </button>
+            <button data-tool="lasso" class="tool" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 2-9 8-2 6 7-3 8-8 1z"/><path d="M4 15h.01M14 4h.01m6 7h.01m-3 8h.01"/></svg>
+              Free shape
+            </button>
+          </div>
+          <p id="tool-hint" class="hint">Drag the map to explore. Scroll to zoom.</p>
+        </div>
+        <div class="panel-section">
+          <div class="section-heading"><h2>Selected area</h2><button class="text-button" id="clear" disabled>Clear</button></div>
+          <div class="selection-readout" id="selection-info" aria-live="polite">No area selected</div>
+          <button id="example" class="text-button example">Try the Tre Cime example ↗</button>
+        </div>
+        <div class="panel-end">
+          <div class="status" id="map-status" role="status" hidden></div>
+          <button id="open-viewer" class="primary" disabled>Open 3D studio <span>→</span></button>
+        </div>
+      </section>
+
+      <section id="render-panel" hidden>
+        <p class="eyebrow">02 / Render studio</p>
+        <h1>Shape the relief</h1>
+        <p id="terrain-info" class="intro"></p>
+        <form id="settings">
+          <fieldset class="panel-section">
+            <legend>Terrain &amp; light</legend>
+            <label class="field">Surface
+              <select name="surface"><option value="natural">Natural relief</option><option value="clay">White clay</option></select>
+            </label>
+            <label class="range-label">Vertical scale <output data-value="scale"></output>
+              <input type="range" name="scale" min=".5" max="3" step=".05" value="1.2">
+            </label>
+            <label class="range-label">Sun direction <output data-value="azimuth"></output>
+              <input type="range" name="azimuth" min="0" max="359" value="315">
+            </label>
+            <label class="range-label">Sun elevation <output data-value="elevation"></output>
+              <input type="range" name="elevation" min="8" max="85" value="32">
+            </label>
+          </fieldset>
+          <fieldset class="panel-section">
+            <legend>Paper effect</legend>
+            <label class="check"><input type="checkbox" name="paper"> Cut paper strips</label>
+            <div id="paper-settings" hidden>
+              <label class="field">Pattern
+                <select name="pattern"><option value="rows">East–west strips</option><option value="columns">North–south strips</option><option value="grid">Cross grid</option></select>
+              </label>
+              <label class="range-label">Spacing <output data-value="spacing"></output>
+                <input type="range" name="spacing" min="8" max="80" value="36">
+              </label>
+              <label class="range-label">Gap width <output data-value="gap"></output>
+                <input type="range" name="gap" min="4" max="35" value="13">
+              </label>
+              <label class="range-label">Cut depth <output data-value="depth"></output>
+                <input type="range" name="depth" min="10" max="100" value="100">
+              </label>
+            </div>
+          </fieldset>
+          <fieldset class="panel-section">
+            <legend>PNG export</legend>
+            <label class="field">Long edge
+              <select name="resolution"><option value="1024">1,024 px</option><option value="1600" selected>1,600 px</option><option value="2048">2,048 px</option></select>
+            </label>
+            <label class="field">Samples per pixel
+              <select name="samples"><option value="8">8 · draft</option><option value="24" selected>24 · standard</option><option value="64">64 · fine</option></select>
+            </label>
+          </fieldset>
+        </form>
+        <div class="panel-end">
+          <div id="render-progress" class="status" role="status">Preparing renderer…</div>
+          <button id="download" class="primary" disabled>Render &amp; export PNG <span>↓</span></button>
+          <button id="cancel-export" class="text-button" hidden>Cancel export</button>
+        </div>
+      </section>
+      <footer>Elevation by <a href="https://mapterhorn.com/attribution/">Mapterhorn</a></footer>
+    </aside>
+  </main>
+</body>
+</html>
