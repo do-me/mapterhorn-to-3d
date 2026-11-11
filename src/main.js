@@ -35,6 +35,7 @@ function canRender() {
 
 const map = createMap({
   onSelection(next) {
+    discardViewer();
     ring = next;
     savedCamera = null;
     bounds = next ? selectionBounds(next) : null;
@@ -55,12 +56,12 @@ for (const { id, name, style } of examples) {
   link.href = `#example=${id}`;
   const card = document.createElement('article');
   const image = document.createElement('img');
-  image.src = `${import.meta.env.BASE_URL}examples/${id}.webp`;
   image.alt = '';
   image.width = 400;
   image.height = 300;
   image.loading = 'lazy';
   image.decoding = 'async';
+  image.src = `${import.meta.env.BASE_URL}examples/${id}.webp`;
   const title = document.createElement('h3');
   title.id = `example-${id}-title`;
   title.textContent = name;
@@ -191,15 +192,24 @@ function renderProgress(event, isExport) {
   if ($('render-progress').textContent !== text) status('render-progress', text);
 }
 
-function closeStudio(focus = true) {
+function discardViewer() {
   loading?.abort();
   loading = null;
   clearTimeout(updateTimer);
   updateTimer = null;
-  savedCamera = viewer?.getView() ?? savedCamera;
   viewer?.dispose();
   viewer = null;
   exporting = null;
+}
+
+function closeStudio(focus = true, keepViewer = false) {
+  savedCamera = viewer?.getView() ?? savedCamera;
+  if (keepViewer && viewer && !exporting) {
+    if (updateTimer) applySettings();
+    viewer.pause();
+  } else {
+    discardViewer();
+  }
   setExportUI();
   status('map-status', '');
   open.disabled = !canRender();
@@ -208,7 +218,14 @@ function closeStudio(focus = true) {
 }
 
 async function openStudio(focus = true) {
-  if (!ring || !canRender() || loading) return;
+  if (!ring || !canRender() || studioOpen) return;
+  if (viewer) {
+    showStudio(true);
+    if (focus) back.focus();
+    viewer.resume();
+    return;
+  }
+  if (loading) return;
   const controller = new AbortController();
   loading = controller;
   open.disabled = true;
@@ -241,6 +258,7 @@ async function openStudio(focus = true) {
         if (controller.signal.aborted) return;
         savedCamera = viewer?.getView() ?? savedCamera;
         viewer = null;
+        loading = null;
         exporting = null;
         queueURL();
         setExportUI();
@@ -265,7 +283,7 @@ async function openStudio(focus = true) {
 }
 
 open.onclick = () => openStudio();
-back.onclick = () => closeStudio();
+back.onclick = () => closeStudio(true, true);
 form.addEventListener('submit', event => event.preventDefault());
 function applySettings() {
   clearTimeout(updateTimer);

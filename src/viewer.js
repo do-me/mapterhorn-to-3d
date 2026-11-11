@@ -61,7 +61,7 @@ export async function createViewer(container, terrain, initial, { defaults, view
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-  let tracer, controls, observer, relief, model, settings, frame, capture, settled = false, disposed = false;
+  let tracer, controls, observer, relief, model, settings, frame, capture, settled = false, disposed = false, paused = false;
   const canvas = renderer.domElement;
   let halfHeight = 7.1;
 
@@ -121,7 +121,7 @@ export async function createViewer(container, terrain, initial, { defaults, view
   }
 
   function resizePreview(force = false) {
-    if (capture) return;
+    if (capture || paused || disposed) return;
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
     const maxDimension = renderer.backend.device.limits.maxTextureDimension2D;
@@ -261,7 +261,7 @@ export async function createViewer(container, terrain, initial, { defaults, view
   }
 
   function tick() {
-    if (disposed) return;
+    if (disposed || paused) return;
     try {
       // Sample counts can reach the target asynchronously between frames.
       // Present that last frame before pausing or copying it for export.
@@ -333,6 +333,20 @@ export async function createViewer(container, terrain, initial, { defaults, view
     getView: () => [...camera.position.toArray(), ...controls.target.toArray(), camera.zoom, halfHeight, camera.far],
     update,
     dispose: stop,
+    pause() {
+      paused = true;
+      cancelAnimationFrame(frame);
+      controls.enabled = false;
+    },
+    resume() {
+      if (!paused || disposed) return;
+      paused = false;
+      controls.enabled = true;
+      resizePreview();
+      // Present the accumulated frame again after showing the canvas.
+      settled = false;
+      frame = requestAnimationFrame(tick);
+    },
     resetView() {
       fitView();
       tracer.updateCamera();

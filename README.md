@@ -15,18 +15,14 @@ Open [localhost:5173](http://localhost:5173). For a production build, run `pnpm 
 
 ## Examples
 
-Start the local server to open the editable scenes. The previews also work directly on GitHub.
+Start the local server to open any of the 30 editable scenes. [Preview images](public/examples/) are available directly on GitHub.
 
-| Scene | What it shows | Preview |
-| --- | --- | --- |
-| [Tre Cime](http://localhost:5173/#example=tre-cime) | Paper Mario relief with fully separated rows | [Image](public/examples/tre-cime.webp) |
-| [Bromo](http://localhost:5173/#example=bromo) | Paper Mario caldera with partially cut columns | [Image](public/examples/bromo.webp) |
-| [Mount Fuji](http://localhost:5173/#example=fuji) | Porcelain summit with an elevation cutoff and perspective camera | [Image](public/examples/fuji.webp) |
-| [Grand Canyon](http://localhost:5173/#example=grand-canyon) | Sandstone tint, terraced elevations, and low sunlight | [Image](public/examples/grand-canyon.webp) |
-| [Madeira](http://localhost:5173/#example=madeira) | Natural relief with the ocean cut away | [Image](public/examples/madeira.webp) |
-| [Vestrahorn](http://localhost:5173/#example=vestrahorn) | Free-shape coastal relief with warm sun and cool sky light | [Image](public/examples/vestrahorn.webp) |
-| [Meteor Crater](http://localhost:5173/#example=meteor-crater) | Overhead view inside an octagonal selection | [Image](public/examples/meteor-crater.webp) |
-| [Yosemite Valley](http://localhost:5173/#example=yosemite) | Printable relief with a 180 mm longest side and 2.5 mm base | [Image](public/examples/yosemite.webp) |
+- **Paper Mario:** [Tre Cime](http://localhost:5173/#example=tre-cime) · [Bromo](http://localhost:5173/#example=bromo) · [Matterhorn](http://localhost:5173/#example=matterhorn) · [Zhangjiajie](http://localhost:5173/#example=zhangjiajie)
+- **Mountains and ice:** [Machapuchare](http://localhost:5173/#example=machapuchare) · [Denali](http://localhost:5173/#example=denali) · [Torres del Paine](http://localhost:5173/#example=torres-del-paine) · [Perito Moreno](http://localhost:5173/#example=perito-moreno) · [Aletsch Glacier](http://localhost:5173/#example=aletsch)
+- **Islands and coasts:** [Madeira](http://localhost:5173/#example=madeira) · [Vestrahorn](http://localhost:5173/#example=vestrahorn) · [Santorini](http://localhost:5173/#example=santorini) · [Lofoten](http://localhost:5173/#example=lofoten) · [Milford Sound](http://localhost:5173/#example=milford-sound) · [Bora Bora](http://localhost:5173/#example=bora-bora)
+- **Volcanoes and craters:** [Mount Fuji](http://localhost:5173/#example=fuji) · [Meteor Crater](http://localhost:5173/#example=meteor-crater) · [Crater Lake](http://localhost:5173/#example=crater-lake) · [Kīlauea](http://localhost:5173/#example=kilauea) · [Mount St. Helens](http://localhost:5173/#example=mount-st-helens)
+- **Deserts and canyons:** [Grand Canyon](http://localhost:5173/#example=grand-canyon) · [Eye of the Sahara](http://localhost:5173/#example=richat) · [Sossusvlei](http://localhost:5173/#example=sossusvlei) · [Bryce Canyon](http://localhost:5173/#example=bryce-canyon) · [Monument Valley](http://localhost:5173/#example=monument-valley) · [Horseshoe Bend](http://localhost:5173/#example=horseshoe-bend) · [Blyde River Canyon](http://localhost:5173/#example=blyde-river) · [Mount Roraima](http://localhost:5173/#example=roraima)
+- **Print-ready reliefs:** [Yosemite Valley](http://localhost:5173/#example=yosemite) · [Table Mountain](http://localhost:5173/#example=table-mountain)
 
 In the studio, drag to orbit, right-drag to pan, and scroll to zoom. Drag a number field vertically to adjust it, or type a value. Positive ground offsets cut away low terrain. PNG uses the chosen render size. STL exports in millimetres with Z up and a flat underside, preserving holes and separate pieces.
 
