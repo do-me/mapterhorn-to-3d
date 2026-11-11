@@ -1,29 +1,38 @@
-# Paper Maps
+# Mapterhorn to 3D
 
-A static terrain studio for turning a map selection into a path-traced PNG. The app uses plain JavaScript, MapLibre GL JS 6.17.0, PMTiles, and Three.js. No API keys or accounts are required.
+Paper Maps is a browser studio for turning [Mapterhorn](https://mapterhorn.com/) elevation data into path-traced PNGs and printable STL reliefs. Select an area, style the terrain, and use **Copy link** to share the selection, camera, and settings.
 
 ## Run locally
 
-Use Node.js 22.12+ (or 20.19+) and a recent browser with WebGPU and GPU acceleration enabled.
+Use Node.js 22.12+ and pnpm 12.15.0. The studio needs a recent browser with WebGPU and hardware acceleration.
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Open the localhost URL Vite prints. For a production build and local preview, run `npm run build` followed by `npm run preview`. To deploy, upload the contents of `dist/` to any HTTPS static host. All terrain loading and rendering run in the browser.
+Open [localhost:5173](http://localhost:5173). For a production build, run `pnpm build` and serve `dist/` on an HTTPS static host. The browser fetches tiles and renders locally. No API keys or backend are required.
 
-1. Pan and zoom to the area, then drag a **Rectangle** or trace a **Free shape**. **Try the Tre Cime example** selects a small area in the Dolomites.
-2. Open the **3D studio**. Drag to orbit, scroll to zoom, and right-drag to pan. On touchscreens use one finger to orbit and two to pan or zoom.
-3. Adjust the surface, vertical scale, and sun. Enable **Cut paper strips** for recessed gaps that cast shadows. Set the pattern, spacing, gap width as a share of spacing, and depth as a share of local relief above the base.
-4. Set the PNG size and samples per pixel, then click **Render & export PNG**. The export uses the current framing and starts a fresh render at the selected resolution. Higher settings take longer.
+## Examples
 
-## Data and rendering
+Start the local server to open the editable scenes. The previews also work directly on GitHub.
 
-- The browser reads byte ranges from Mapterhorn's global and regional PMTiles archives on the [Source Cooperative mirror](https://source.coop/mapterhorn/mapterhorn). The map uses the global archive for hillshade. The renderer chooses a DEM zoom to match the mesh sampling density and uses regional archives above zoom 12. Mapterhorn's direct tile endpoint fills in where archive reads are unavailable, with coarser tiles used where needed.
-- You can set `VITE_DEM_PMTILES` in `.env.local` to use a different Terrarium PMTiles archive. The URL must be same-origin or allow cross-origin range requests.
-- The renderer samples a local Web Mercator grid with its horizontal scale adjusted at the center latitude. The free-shape boundary follows the grid at the mesh resolution. Selections must be between 5 m and 500 km across.
-- The app uses the WebGPU backend of [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer) for progressive lighting, soft shadows from the sky, and indirect light. Natural colors are based on elevation. The render uses the DEM surface without satellite imagery.
-- The cut geometry follows the approach in [How to create Paper (Mario) Maps](https://geo.rocks/post/paper-maps/), inspired by [Aerialod](https://ephtracy.github.io/index.html?page=aerialod).
+| Scene | What it shows | Preview |
+| --- | --- | --- |
+| [Tre Cime](http://localhost:5173/#example=tre-cime) | Paper Mario relief with fully separated rows | [Image](public/examples/tre-cime.webp) |
+| [Bromo](http://localhost:5173/#example=bromo) | Paper Mario caldera with partially cut columns | [Image](public/examples/bromo.webp) |
+| [Mount Fuji](http://localhost:5173/#example=fuji) | Porcelain summit with an elevation cutoff and perspective camera | [Image](public/examples/fuji.webp) |
+| [Grand Canyon](http://localhost:5173/#example=grand-canyon) | Sandstone tint, terraced elevations, and low sunlight | [Image](public/examples/grand-canyon.webp) |
+| [Madeira](http://localhost:5173/#example=madeira) | Natural relief with the ocean cut away | [Image](public/examples/madeira.webp) |
+| [Vestrahorn](http://localhost:5173/#example=vestrahorn) | Free-shape coastal relief with warm sun and cool sky light | [Image](public/examples/vestrahorn.webp) |
+| [Meteor Crater](http://localhost:5173/#example=meteor-crater) | Overhead view inside an octagonal selection | [Image](public/examples/meteor-crater.webp) |
+| [Yosemite Valley](http://localhost:5173/#example=yosemite) | Printable relief with a 180 mm longest side and 2.5 mm base | [Image](public/examples/yosemite.webp) |
 
-Elevation source credits and licenses are listed by [Mapterhorn](https://mapterhorn.com/attribution/). The selection basemap uses [OpenFreeMap](https://openfreemap.org/) and OpenStreetMap data. Exports include Mapterhorn credit.
+In the studio, drag to orbit, right-drag to pan, and scroll to zoom. Drag a number field vertically to adjust it, or type a value. Positive ground offsets cut away low terrain. PNG uses the chosen render size. STL exports in millimetres with Z up and a flat underside, preserving holes and separate pieces.
+
+## Credits
+
+- Elevation and example imagery: [Mapterhorn and its contributing data providers](https://mapterhorn.com/attribution/), via [Source Cooperative](https://source.coop/mapterhorn/mapterhorn). The previews are rendered by the app from these elevation tiles.
+- Selection map: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/), [PMTiles](https://github.com/protomaps/PMTiles) ([license](public/licenses/pmtiles.txt)), [OpenFreeMap](https://openfreemap.org/) and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Rendering and export: [Three.js](https://threejs.org/) (including STLExporter) and Garrett Johnson’s [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer) and [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh). [Vite](https://vite.dev/) builds the app and writes bundled dependency notices to `dist/third-party-licenses.md`.
+- Paper relief: [How to create Paper (Mario) Maps](https://geo.rocks/post/paper-maps/) by Dominik Weckmüller, with inspiration from Helen McKenzie and [Aerialod](https://ephtracy.github.io/index.html?page=aerialod) by Ephtracy.

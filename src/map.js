@@ -4,18 +4,18 @@ import { Protocol } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { planet, terrainAttribution, tileTemplate } from './dem.js';
 
-const center = [12.30, 46.62];
-const example = [[12.245, 46.65], [12.353, 46.65], [12.353, 46.591], [12.245, 46.591]];
+const defaultView = [12.30, 46.62, 11.2, 0];
+const unwrap = (lng, reference) => lng + 360 * Math.round((reference - lng) / 360);
 setWorkerUrl(workerUrl);
 const protocol = new Protocol();
 protocol.add(planet);
 addProtocol('pmtiles', protocol.tile);
 
-export function createMap({ onSelection, onStatus }) {
+export function createMap({ onSelection, onStatus, onChange }) {
   const map = new MapLibreMap({
     container: 'map',
-    center,
-    zoom: 11.2,
+    center: defaultView.slice(0, 2),
+    zoom: defaultView[2],
     maxZoom: 18,
     maxPitch: 0,
     dragRotate: false,
@@ -30,9 +30,44 @@ export function createMap({ onSelection, onStatus }) {
   const coordinates = document.querySelector('#coordinates');
   const toolButtons = [...document.querySelectorAll('[data-tool]')];
   const hint = document.querySelector('#tool-hint');
+  const globeToggle = document.querySelector('#globe-toggle');
   let tool = 'pan';
   let selected = null;
   let gesture = null;
+  let mapProjection = 'mercator';
+  let styleReady = false, pendingView = null;
+
+  function applyProjection() {
+    if (styleReady && (map.getProjection()?.type ?? 'mercator') !== mapProjection) {
+      map.setProjection({ type: mapProjection });
+    }
+  }
+
+  function setProjection(next) {
+    mapProjection = next;
+    globeToggle.setAttribute('aria-pressed', next === 'globe');
+    applyProjection();
+    paint();
+    onChange();
+  }
+
+  function setView([lng, lat, zoom, bearing]) {
+    map.jumpTo({ center: [lng, lat], zoom, bearing });
+  }
+
+  map.on('style.load', () => {
+    styleReady = true;
+    applyProjection();
+    if (pendingView) {
+      const view = pendingView;
+      pendingView = null;
+      setView(view);
+    }
+  });
+  globeToggle.addEventListener('click', () => {
+    map.stop();
+    setProjection(mapProjection === 'globe' ? 'mercator' : 'globe');
+  });
 
   async function addRelief() {
     const useArchive = await planet.getHeader().then(() => true).catch(() => false);
@@ -60,7 +95,8 @@ export function createMap({ onSelection, onStatus }) {
       return response.json();
     })
     .then(style => {
-      map.setStyle(style, { diff: false });
+      styleReady = false;
+      map.setStyle({ ...style, projection: { type: mapProjection } }, { diff: false });
       map.once('style.load', addRelief);
     })
     .catch(() => {
@@ -69,8 +105,21 @@ export function createMap({ onSelection, onStatus }) {
     });
   map.on('error', event => console.warn('Map tile or style error', event.error));
 
+  function projectSelection() {
+    if (!selected) return null;
+    const points = selected.map(point => map.project(point));
+    if (mapProjection === 'globe' && points.some((point, i) => {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return true;
+      const location = map.unproject(point);
+      const [lng, lat] = selected[i];
+      // A point behind the globe can project onto its visible side.
+      return !location || Math.abs(unwrap(location.lng, lng) - lng) > .0001 || Math.abs(location.lat - lat) > .0001;
+    })) return null;
+    return points;
+  }
+
   function paint() {
-    const points = gesture ? gesture.points : selected?.map(point => map.project(point));
+    const points = gesture ? gesture.points : projectSelection();
     outline.setAttribute('d', points?.length ? `M ${points.map(p => `${p.x} ${p.y}`).join(' L ')} Z` : '');
     const { lng, lat } = map.getCenter().wrap();
     coordinates.textContent = `${Math.abs(lat).toFixed(3)}° ${lat < 0 ? 'S' : 'N'}  ·  ${Math.abs(lng).toFixed(3)}° ${lng < 0 ? 'W' : 'E'}`;
@@ -93,6 +142,7 @@ export function createMap({ onSelection, onStatus }) {
       lasso: 'Drag around the area and release to close the outline.',
     }[tool];
     paint();
+    onChange();
   }
 
   function pointer(event) {
@@ -135,7 +185,22 @@ export function createMap({ onSelection, onStatus }) {
       paint();
       return;
     }
-    select(points.map(point => map.unproject(point).toArray()));
+    const ring = [];
+    let reference = map.getCenter().lng;
+    for (const point of points) {
+      const location = map.unproject(point);
+      const projected = location && mapProjection === 'globe' ? map.project(location) : null;
+      if (!location || Math.abs(location.lat) > 85.051129
+        || (projected && Math.hypot(projected.x - point.x, projected.y - point.y) > 1)) {
+        onStatus('Draw within the visible map and away from the poles.', true);
+        paint();
+        return;
+      }
+      const lng = mapProjection === 'globe' ? unwrap(location.lng, reference) : location.lng;
+      ring.push([lng, location.lat]);
+      reference = lng;
+    }
+    select(ring);
     setTool('pan');
   });
   surface.addEventListener('lostpointercapture', event => {
@@ -150,15 +215,25 @@ export function createMap({ onSelection, onStatus }) {
   });
   for (const button of toolButtons) button.addEventListener('click', () => setTool(button.dataset.tool));
   map.on('move', paint);
+  map.on('moveend', onChange);
   map.on('resize', paint);
+  map.on('projectiontransition', paint);
   paint();
   return {
+    getState() {
+      const mapView = pendingView ?? [...map.getCenter().toArray(), map.getZoom(), map.getBearing()];
+      return { mapView, mapProjection, tool };
+    },
+    restore({ mapView = null, mapProjection = 'mercator', tool = 'pan', ring = null }) {
+      map.stop();
+      setProjection(mapProjection);
+      const view = mapView ?? defaultView;
+      pendingView = styleReady ? null : view;
+      if (styleReady) setView(view);
+      setTool(tool);
+      select(ring);
+    },
     resize: () => map.resize(),
     clear: () => select(null),
-    example() {
-      setTool('pan');
-      map.fitBounds([example[3], example[1]], { padding: 65, duration: 0 });
-      select(example);
-    },
   };
 }

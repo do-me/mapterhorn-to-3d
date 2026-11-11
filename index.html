@@ -9,21 +9,6 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <rect width="36" height="36" rx="8" fill="#14483d"/>
-        <path d="M6.5 22.5 15 12l4 4.5 3-3.5 7.5 9.5M8.5 26h19M12 29h12" stroke="#ebf4e9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div><strong>Paper Maps</strong><span>Terrain studio</span></div>
-    </div>
-    <nav aria-label="Workflow">
-      <span id="select-step" aria-current="step"><b>01</b> Select area</span>
-      <span aria-hidden="true" class="step-rule"></span>
-      <span id="render-step"><b>02</b> Render &amp; export</span>
-    </nav>
-    <button id="back" class="secondary" hidden>← Back to map</button>
-  </header>
   <main>
     <div class="workspace">
       <section id="map-stage" aria-label="Map workspace">
@@ -39,12 +24,26 @@
       </section>
     </div>
     <aside aria-label="Workspace settings">
+      <header class="sidebar-header">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#14483d"/>
+            <path d="M6.5 22.5 15 12l4 4.5 3-3.5 7.5 9.5M8.5 26h19M12 29h12" stroke="#ebf4e9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div><strong>Paper Maps</strong><span>Terrain studio</span></div>
+        </div>
+        <button id="copy-link" class="secondary" type="button">Copy link</button>
+        <span id="share-status" class="sr-only" role="status"></span>
+      </header>
       <section id="select-panel">
         <p class="eyebrow">01 / Area of interest</p>
         <h1>Select your terrain</h1>
         <p class="intro">Find a place on the map, then draw the area you want to render.</p>
         <div class="panel-section">
-          <h2>Selection tool</h2>
+          <div class="section-heading">
+            <h2>Selection tool</h2>
+            <button id="globe-toggle" class="secondary" type="button" aria-pressed="false">Globe view</button>
+          </div>
           <div class="tool-row" role="group" aria-label="Selection tool">
             <button data-tool="pan" class="tool" aria-pressed="true" title="Pan and zoom">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg>
@@ -64,33 +63,50 @@
         <div class="panel-section">
           <div class="section-heading"><h2>Selected area</h2><button class="text-button" id="clear" disabled>Clear</button></div>
           <div class="selection-readout" id="selection-info" aria-live="polite">No area selected</div>
-          <button id="example" class="text-button example">Try the Tre Cime example ↗</button>
         </div>
         <div class="panel-end">
           <div class="status" id="map-status" role="status" hidden></div>
           <button id="open-viewer" class="primary" disabled>Open 3D studio <span>→</span></button>
         </div>
+        <section class="panel-section examples">
+          <h2>Examples</h2>
+          <p class="hint">Open a scene and make it your own.</p>
+          <ul class="example-grid" id="example-grid" role="list"></ul>
+        </section>
       </section>
 
       <section id="render-panel" hidden>
-        <p class="eyebrow">02 / Render studio</p>
+        <div class="section-heading studio-heading">
+          <p class="eyebrow">02 / Render studio</p>
+          <button id="back" type="button" class="text-button">← Back to map</button>
+        </div>
         <h1>Shape the relief</h1>
         <p id="terrain-info" class="intro"></p>
         <form id="settings">
           <fieldset class="panel-section">
-            <legend>Terrain &amp; light</legend>
+            <legend>Terrain</legend>
             <label class="field">Surface
               <select name="surface"><option value="natural">Natural relief</option><option value="clay">White clay</option></select>
             </label>
-            <label class="range-label">Vertical scale <output data-value="scale"></output>
-              <input type="range" name="scale" min=".5" max="3" step=".05" value="1.2">
+            <label class="field">Vertical scale (×)
+              <input type="number" name="scale" data-drag-step=".01" min="0" step="any" value="1.2" required>
             </label>
-            <label class="range-label">Sun direction <output data-value="azimuth"></output>
-              <input type="range" name="azimuth" min="0" max="359" value="315">
+            <label class="field">Ground offset (m)
+              <input type="number" name="offset" step="any" value="0" required aria-describedby="offset-hint">
             </label>
-            <label class="range-label">Sun elevation <output data-value="elevation"></output>
-              <input type="range" name="elevation" min="8" max="85" value="32">
-            </label>
+            <label class="check"><input type="checkbox" name="smooth" checked> Smooth cutoff edges</label>
+            <p class="hint" id="offset-hint">Positive values hide low terrain. Negative values raise the relief.</p>
+            <p class="hint">Type a number or drag it up and down. Hold Shift for finer changes.</p>
+          </fieldset>
+          <fieldset class="panel-section">
+            <legend>Backdrop</legend>
+            <div class="field"><label for="background">Background color</label>
+              <span class="color-control">
+                <input type="color" data-color="background" value="#dce2d9" aria-label="Pick background color">
+                <input id="background" type="text" name="background" value="#dce2d9" pattern="#[0-9a-fA-F]{6}" title="Six-digit hex color, e.g. #dce2d9" spellcheck="false" required>
+              </span>
+            </div>
+            <label class="check"><input type="checkbox" name="ground" checked> Show shadow-catching ground</label>
           </fieldset>
           <fieldset class="panel-section">
             <legend>Paper effect</legend>
@@ -99,30 +115,110 @@
               <label class="field">Pattern
                 <select name="pattern"><option value="rows">East–west strips</option><option value="columns">North–south strips</option><option value="grid">Cross grid</option></select>
               </label>
-              <label class="range-label">Spacing <output data-value="spacing"></output>
-                <input type="range" name="spacing" min="8" max="80" value="36">
+              <label class="field">Spacing (m)
+                <input type="number" name="spacing" min="0" step="any" placeholder="Auto">
               </label>
-              <label class="range-label">Gap width <output data-value="gap"></output>
-                <input type="range" name="gap" min="4" max="35" value="13">
+              <label class="field">Gap width (%)
+                <input type="number" name="gap" data-drag-step=".5" min="0" max="100" step="any" value="13" required>
               </label>
-              <label class="range-label">Cut depth <output data-value="depth"></output>
-                <input type="range" name="depth" min="10" max="100" value="100">
+              <label class="field">Cut depth (%)
+                <input type="number" name="depth" data-drag-step=".5" min="0" max="100" step="any" value="100" required>
               </label>
             </div>
           </fieldset>
+          <details id="camera-lighting" class="settings-group">
+            <summary>Camera &amp; lighting</summary>
+            <div class="group-body">
+              <label class="field">Projection
+                <select name="projection"><option value="orthographic">Orthographic</option><option value="perspective">Perspective</option></select>
+              </label>
+              <label class="field" id="fov-field" hidden>Field of view (°)
+                <input type="number" name="fov" data-drag-step=".25" min="1" max="179" step="any" value="40" required>
+              </label>
+              <button type="button" id="reset-view" class="text-button">Reset camera framing</button>
+              <label class="field">Sun direction (°)
+                <input type="number" name="azimuth" data-drag-step=".5" step="any" value="315" required>
+              </label>
+              <label class="field">Sun elevation (°)
+                <input type="number" name="elevation" data-drag-step=".25" min="-90" max="90" step="any" value="32" required>
+              </label>
+              <label class="field">Sun strength
+                <input type="number" name="sunStrength" data-drag-step=".02" min="0" step="any" value="2.4" required>
+              </label>
+              <div class="field"><label for="sun-color">Sun color</label>
+                <span class="color-control">
+                  <input type="color" data-color="sunColor" value="#fff1dd" aria-label="Pick sun color">
+                  <input id="sun-color" type="text" name="sunColor" value="#fff1dd" pattern="#[0-9a-fA-F]{6}" title="Six-digit hex color, e.g. #fff1dd" spellcheck="false" required>
+                </span>
+              </div>
+              <div class="field"><label for="sky-color">Sky color</label>
+                <span class="color-control">
+                  <input type="color" data-color="skyColor" value="#ffffff" aria-label="Pick sky color">
+                  <input id="sky-color" type="text" name="skyColor" value="#ffffff" pattern="#[0-9a-fA-F]{6}" title="Six-digit hex color, e.g. #ffffff" spellcheck="false" required>
+                </span>
+              </div>
+              <label class="field">Sky strength
+                <input type="number" name="skyStrength" data-drag-step=".02" min="0" step="any" value="1" required>
+              </label>
+              <label class="field">Exposure (EV)
+                <input type="number" name="exposure" data-drag-step=".025" step="any" value="0" required>
+              </label>
+            </div>
+          </details>
+          <details id="terrain-detail" class="settings-group">
+            <summary>Terrain detail</summary>
+            <div class="group-body">
+              <label class="field">Elevation step (m)
+                <input type="number" name="heightStep" data-drag-step=".5" min="0" step="any" value="0" required>
+              </label>
+              <label class="field">Mesh cells on long edge
+                <input type="number" name="meshCells" min="4" step="1" value="192" required>
+              </label>
+              <div class="field"><label for="surface-tint">Surface tint</label>
+                <span class="color-control">
+                  <input type="color" data-color="tint" value="#ffffff" aria-label="Pick surface tint">
+                  <input id="surface-tint" type="text" name="tint" value="#ffffff" pattern="#[0-9a-fA-F]{6}" title="Six-digit hex color, e.g. #ffffff" spellcheck="false" required>
+                </span>
+              </div>
+            </div>
+          </details>
+          <fieldset class="panel-section">
+            <legend>Render quality</legend>
+            <label class="field">Samples per pixel
+              <input type="number" name="samples" min="1" step="1" value="128" required>
+            </label>
+            <label class="field">Light bounces
+              <input type="number" name="bounces" data-drag-step=".25" min="1" step="1" value="4" required>
+            </label>
+            <p class="hint">The preview and PNG use the same sample target.</p>
+          </fieldset>
           <fieldset class="panel-section">
             <legend>PNG export</legend>
-            <label class="field">Long edge
-              <select name="resolution"><option value="1024">1,024 px</option><option value="1600" selected>1,600 px</option><option value="2048">2,048 px</option></select>
+            <label class="field">Width (px)
+              <input type="number" name="widthPx" data-drag-step="8" min="1" step="1" value="1600" required>
             </label>
-            <label class="field">Samples per pixel
-              <select name="samples"><option value="8">8 · draft</option><option value="24" selected>24 · standard</option><option value="64">64 · fine</option></select>
+            <label class="field">Height (px)
+              <input type="number" name="heightPx" data-drag-step="8" min="1" step="1" placeholder="Match view">
             </label>
           </fieldset>
+          <details id="stl-settings" class="settings-group">
+            <summary>STL print settings</summary>
+            <div class="group-body">
+              <label class="field">Longest side (mm)
+                <input type="number" name="stlSize" min=".01" step="any" value="150" required>
+              </label>
+              <label class="field">Base thickness (mm)
+                <input type="number" name="stlBase" data-drag-step=".05" min=".01" step="any" value="1.5" required>
+              </label>
+              <p class="hint">Each disconnected piece gets a flat base.</p>
+            </div>
+          </details>
         </form>
         <div class="panel-end">
+          <div id="settings-error" class="status error" role="alert" hidden></div>
           <div id="render-progress" class="status" role="status">Preparing renderer…</div>
           <button id="download" class="primary" disabled>Render &amp; export PNG <span>↓</span></button>
+          <button id="download-stl" class="secondary" type="button" disabled>Export STL</button>
           <button id="cancel-export" class="text-button" hidden>Cancel export</button>
         </div>
       </section>
