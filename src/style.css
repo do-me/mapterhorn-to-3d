@@ -19,9 +19,14 @@ a { color: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   flex-shrink: 0; min-height: 58px; padding: 8px 20px; border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.brand strong { display: block; font-size: 15px; letter-spacing: -.3px; }
-.brand span { display: block; color: var(--muted); font-size: 11px; }
+.brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.brand > svg { flex: none; }
+.brand strong { font-size: 15px; letter-spacing: -.3px; line-height: 1.15; }
+.github-link {
+  display: grid; place-items: center; flex: none; width: 26px; height: 26px;
+  border-radius: 5px; color: var(--muted);
+}
+.github-link:hover { color: var(--accent); background: #e5efe6; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 314px; height: 100dvh; }
 .workspace { position: relative; min-height: 320px; background: #e7ebe4; }
@@ -115,7 +120,7 @@ input[type="color"] { width: 26px; height: 25px; padding: 1px; border: 1px solid
 input { accent-color: var(--accent); }
 .check { display: flex; align-items: center; gap: 5px; }
 #paper-settings { margin-top: 9px; }
-footer { padding: 9px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+footer { flex-shrink: 0; padding: 9px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; }
 @media (max-width: 710px) {
   main { height: auto; grid-template-columns: 1fr; grid-template-rows: minmax(320px, 55dvh) auto; }
   aside { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }

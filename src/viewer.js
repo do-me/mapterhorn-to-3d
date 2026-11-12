@@ -375,7 +375,7 @@ export async function createViewer(container, terrain, initial, { defaults, view
         solid.matrix.set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
         solid.updateMatrixWorld(true);
         const data = new STLExporter().parse(solid, { binary: true });
-        const credit = new TextEncoder().encode('Paper Maps | Elevation: https://mapterhorn.com/attribution/');
+        const credit = new TextEncoder().encode('Maptherhorn to 3D | Elevation: https://mapterhorn.com/attribution/');
         new Uint8Array(data.buffer, data.byteOffset, 80).set(credit);
         return new Blob([data], { type: 'model/stl' });
       } finally {

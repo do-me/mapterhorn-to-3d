@@ -1,6 +1,6 @@
-# Mapterhorn to 3D
+# Maptherhorn to 3D
 
-Paper Maps is a browser studio for turning [Mapterhorn](https://mapterhorn.com/) elevation data into path-traced PNGs and printable STL reliefs. Select an area, style the terrain, and use **Copy link** to share the selection, camera, and settings.
+Maptherhorn to 3D is a browser studio for turning [Mapterhorn](https://mapterhorn.com/) elevation data into path-traced PNGs and printable STL reliefs. Select an area, style the terrain, and use **Copy link** to share the selection, camera, and settings.
 
 ## Run locally
 
