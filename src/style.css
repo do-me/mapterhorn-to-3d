@@ -20,7 +20,12 @@ a { color: inherit; }
   flex-shrink: 0; min-height: 58px; padding: 8px 20px; border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.brand > svg { flex: none; }
+.brand-link {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  border-radius: 6px; text-decoration: none;
+}
+.brand-link:hover strong { color: var(--accent); }
+.brand-link > svg { flex: none; }
 .brand strong { font-size: 15px; letter-spacing: -.3px; line-height: 1.15; }
 .github-link {
   display: grid; place-items: center; flex: none; width: 26px; height: 26px;

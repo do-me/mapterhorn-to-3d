@@ -388,6 +388,14 @@ copyLink.onclick = async () => {
   clearTimeout(shareTimer);
   shareTimer = setTimeout(() => { copyLink.textContent = 'Copy link'; }, 2000);
 };
+$('home-link').addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const home = location.pathname + location.search;
+  if (location.hash) history.pushState(null, '', home);
+  restoreWorkspace();
+  document.querySelector('aside').scrollTop = 0;
+});
 window.addEventListener('hashchange', restoreWorkspace);
 window.addEventListener('pagehide', () => {
   if (urlTimer) saveURL();

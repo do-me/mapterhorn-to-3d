@@ -32,8 +32,7 @@ Click any image or link below to open the editable scene directly in the live st
 - **Deserts and canyons:** [Grand Canyon](https://do-me.github.io/mapterhorn-to-3d/#example=grand-canyon) · [Eye of the Sahara](https://do-me.github.io/mapterhorn-to-3d/#example=richat) · [Sossusvlei](https://do-me.github.io/mapterhorn-to-3d/#example=sossusvlei) · [Bryce Canyon](https://do-me.github.io/mapterhorn-to-3d/#example=bryce-canyon) · [Monument Valley](https://do-me.github.io/mapterhorn-to-3d/#example=monument-valley) · [Horseshoe Bend](https://do-me.github.io/mapterhorn-to-3d/#example=horseshoe-bend) · [Blyde River Canyon](https://do-me.github.io/mapterhorn-to-3d/#example=blyde-river) · [Mount Roraima](https://do-me.github.io/mapterhorn-to-3d/#example=roraima)
 - **Print-ready reliefs:** [Yosemite Valley](https://do-me.github.io/mapterhorn-to-3d/#example=yosemite) · [Table Mountain](https://do-me.github.io/mapterhorn-to-3d/#example=table-mountain)
 
-<details>
-<summary>Browse all 30 example thumbnails</summary>
+### All 30 example thumbnails
 
 | | | | | |
 | :---: | :---: | :---: | :---: | :---: |
@@ -44,7 +43,6 @@ Click any image or link below to open the editable scene directly in the live st
 | [![Crater Lake](public/examples/crater-lake.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=crater-lake)<br>[Crater Lake](https://do-me.github.io/mapterhorn-to-3d/#example=crater-lake) | [![Kīlauea](public/examples/kilauea.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=kilauea)<br>[Kīlauea](https://do-me.github.io/mapterhorn-to-3d/#example=kilauea) | [![Mount St. Helens](public/examples/mount-st-helens.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=mount-st-helens)<br>[Mount St. Helens](https://do-me.github.io/mapterhorn-to-3d/#example=mount-st-helens) | [![Bryce Canyon](public/examples/bryce-canyon.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=bryce-canyon)<br>[Bryce Canyon](https://do-me.github.io/mapterhorn-to-3d/#example=bryce-canyon) | [![Monument Valley](public/examples/monument-valley.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=monument-valley)<br>[Monument Valley](https://do-me.github.io/mapterhorn-to-3d/#example=monument-valley) |
 | [![Horseshoe Bend](public/examples/horseshoe-bend.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=horseshoe-bend)<br>[Horseshoe Bend](https://do-me.github.io/mapterhorn-to-3d/#example=horseshoe-bend) | [![Perito Moreno](public/examples/perito-moreno.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=perito-moreno)<br>[Perito Moreno](https://do-me.github.io/mapterhorn-to-3d/#example=perito-moreno) | [![Aletsch Glacier](public/examples/aletsch.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=aletsch)<br>[Aletsch Glacier](https://do-me.github.io/mapterhorn-to-3d/#example=aletsch) | [![Blyde River Canyon](public/examples/blyde-river.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=blyde-river)<br>[Blyde River Canyon](https://do-me.github.io/mapterhorn-to-3d/#example=blyde-river) | [![Bora Bora](public/examples/bora-bora.webp)](https://do-me.github.io/mapterhorn-to-3d/#example=bora-bora)<br>[Bora Bora](https://do-me.github.io/mapterhorn-to-3d/#example=bora-bora) |
 
-</details>
 
 In the studio, drag to orbit, right-drag to pan, and scroll to zoom. Drag a number field vertically to adjust it, or type a value. Positive ground offsets cut away low terrain. PNG uses the chosen render size. STL exports in millimetres with Z up and a flat underside, preserving holes and separate pieces.
 

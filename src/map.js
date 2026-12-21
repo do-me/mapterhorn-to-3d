@@ -215,7 +215,9 @@ export function createMap({ onSelection, onStatus, onChange }) {
   });
   for (const button of toolButtons) button.addEventListener('click', () => setTool(button.dataset.tool));
   map.on('move', paint);
-  map.on('moveend', onChange);
+  map.on('moveend', event => {
+    if (event.originalEvent) onChange();
+  });
   map.on('resize', paint);
   map.on('projectiontransition', paint);
   paint();
