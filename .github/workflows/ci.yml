@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundle
+        run: pnpm build
+
+      - name: Verify static bundle
+        run: |
+          test -f dist/index.html
+          test -f dist/third-party-licenses.md
+          test -f dist/licenses/pmtiles.txt
+          test -f dist/licenses/octicons.txt
+          ls dist/assets/maplibre-gl-worker-*.js >/dev/null
+          expected=$(find public/examples -maxdepth 1 -name '*.webp' | wc -l)
+          actual=$(find dist/examples -maxdepth 1 -name '*.webp' | wc -l)
+          test "$expected" -gt 0 && test "$actual" -eq "$expected"
+          grep -q 'src="./assets/' dist/index.html
+          grep -q 'href="./assets/' dist/index.html
